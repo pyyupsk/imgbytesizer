@@ -2,6 +2,22 @@
 
 All notable changes to imgbytesizer will be documented in this file.
 
+## [0.2.8] - 2026-12-06
+
+### 🐛 Bug Fixes
+
+- Patch vulnerable dependencies (#3)
+- *(ci)* Run uv with --locked and --no-build (#4)
+- Resolve output path before writing files (#5)
+- Infer output format from file extension
+
+### 📚 Documentation
+
+- Update CHANGELOG.md for v0.2.7
+
+### ⚙️ Miscellaneous Tasks
+
+- Update pinned actions to latest versions
 ## [0.2.7] - 2026-11-02
 
 ### 🐛 Bug Fixes
