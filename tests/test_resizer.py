@@ -417,3 +417,24 @@ def test_resolve_path(tmp_path, monkeypatch):
   (tmp_path / "out.png").symlink_to(tmp_path / "target.jpg")
   assert _resolve_path("x.jpg") == str(tmp_path.resolve() / "x.jpg")
   assert _resolve_path("out.png") == str(tmp_path.resolve() / "out.png")
+
+
+@pytest.mark.parametrize("target_size", [12 * 1024, 1024 * 1024])
+@pytest.mark.parametrize(
+    ("filename", "format_name", "expected_format"),
+    [("output.JPG", None, "JPEG"), ("output.jpg", "webp", "WEBP")],
+)
+def test_output_format_matches_requested_destination(
+    tmp_path, target_size, filename, format_name, expected_format
+):
+  input_path = tmp_path / "input.png"
+  output_path = tmp_path / filename
+  Image.effect_noise((320, 240), 65).convert("RGBA").save(input_path)
+
+  resize_to_target_filesize(
+      input_path, target_size, output_path=str(output_path), format_name=format_name, quiet=True
+  )
+
+  with Image.open(output_path) as image:
+    assert image.format == expected_format
+  assert output_path.stat().st_size <= target_size

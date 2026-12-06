@@ -31,6 +31,8 @@ imgbytesizer image.jpg 500KB
 
 ### Basic Examples
 
+A supported extension in `--output` selects the format. Use `--format` to override it.
+
 ```bash
 # Resize an image to 500KB
 imgbytesizer large_photo.jpg 500KB
@@ -38,8 +40,8 @@ imgbytesizer large_photo.jpg 500KB
 # Resize and convert to WebP format
 imgbytesizer image.png 1MB -f webp
 
-# Specify output file path
-imgbytesizer photo.jpg 1MB -o compressed_photo.jpg
+# Specify the output path and infer WebP from its extension
+imgbytesizer photo.jpg 1MB -o compressed_photo.webp
 
 # Ensure minimum dimension is at least 400px
 imgbytesizer large_image.jpg 300KB --min-dimension 400

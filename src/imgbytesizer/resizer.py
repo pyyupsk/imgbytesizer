@@ -15,7 +15,7 @@ from .formatter import format_filesize
 from .logger import (
     Colors, print_comparison_table, print_processing_step, print_progress_bar, print_result
 )
-from .utils import get_file_size_bytes, get_output_format, get_output_path
+from .utils import IMG_FORMATS, get_file_size_bytes, get_output_format, get_output_path
 
 # Allow loading truncated images
 ImageFile.LOAD_TRUNCATED_IMAGES = True  # ty: ignore[invalid-assignment]
@@ -70,7 +70,7 @@ def _handle_format_conversion(
 ) -> str:
   """Handle format conversion if needed."""
   if format_name and format_name.upper() != img.format:
-    img.save(output_path)
+    img.save(output_path, format=format_name)
     if not quiet:
       print_result("Status", "Converted format only", "good")
       print_result("Output", os.path.basename(output_path))
@@ -164,8 +164,14 @@ def resize_to_target_filesize(
   img, orig_width, orig_height, orig_size = _setup_image(image_path, quiet)
 
   # Normalize format names and determine output path
+  output_extension = Path(output_path).suffix.lower().removeprefix(".") if output_path else ""
+  if format_name is None and output_extension in IMG_FORMATS:
+    format_name = output_extension
+
   pil_format: str = get_output_format(img.format or "JPEG", format_name)
   output_path = _resolve_path(get_output_path(image_path, output_path, pil_format))
+  if pil_format == "JPEG" and img.mode not in ("L", "RGB", "CMYK"):
+    img = img.convert("RGB")
 
   if not quiet:
     print_result("Format", pil_format)
@@ -175,7 +181,9 @@ def resize_to_target_filesize(
   if orig_size <= target_size_bytes:
     if not quiet:
       print(f"{Colors.GREEN}✓ Original image is already smaller than target size{Colors.ENDC}")
-    return _handle_format_conversion(img, str(image_path), output_path, format_name, quiet)
+    result = _handle_format_conversion(img, str(image_path), output_path, pil_format, quiet)
+    if os.path.getsize(result) <= target_size_bytes:
+      return result
 
   # Select and execute resizing strategy
   result = _select_resizing_strategy(
